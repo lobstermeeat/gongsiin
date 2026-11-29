@@ -1,0 +1,37 @@
+name = "gongsiin"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[triggers]
+# 매시 5분: 새 공시 수집 / 21:35 UTC(06:35 KST): 전날 공시 전체 재확인 / 22:00~22:50 UTC(07:00~07:50 KST) 10분마다: 아침 알림 발송
+crons = ["5 * * * *", "35 21 * * *", "*/10 22 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gongsiin"
+# `npx wrangler d1 create gongsiin` 실행 후 나오는 값으로 바꾼다
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+# 배포 주소 (끝에 / 없이). 메일 안의 링크에 쓰인다.
+APP_URL = "http://localhost:8787"
+# Resend에서 인증한 도메인의 발신 주소
+MAIL_FROM = "공시인 <noreply@example.com>"
+# 구독 결제. "1"로 바꾸면 14일 체험 뒤 유료가 된다. 지금은 무료로 운영한다.
+BILLING_ENABLED = "0"
+# 월 요금(원). BILLING_ENABLED가 "1"일 때만 쓰인다.
+PLAN_PRICE_KRW = "4900"
+# 구독 화면에 표시할 입금 계좌. 비워 두면 "메일로 안내"로 표시된다.
+BANK_INFO = ""
+# 이용약관·개인정보처리방침에 표시할 운영자 정보
+OPERATOR_NAME = "강성모"
+OPERATOR_CONTACT = ""
+
+# 비밀값은 여기 적지 않고 `npx wrangler secret put 이름`으로 넣는다:
+#   SESSION_SECRET       세션 서명과 카카오 토큰 암호화에 쓰는 임의 문자열 (32자 이상). 바꾸면 카카오 연결이 모두 끊긴다.
+#   KAKAO_REST_KEY       카카오디벨로퍼스 앱의 REST API 키
+#   KAKAO_CLIENT_SECRET  같은 앱의 클라이언트 시크릿 (켜져 있으면 필수)
+#   ADMIN_KAKAO_ID       관리 화면에 들어갈 카카오 회원번호 (가입 후 '관심 종목' 화면 맨 아래에 표시됨)
+#   DART_API_KEY         opendart.fss.or.kr에서 발급받은 인증키 (40자리)
+#   RESEND_API_KEY       메일 발송 키 (선택. 없으면 이메일 로그인과 메일 발송이 꺼진다)
+#   ADMIN_EMAIL          관리 화면에 들어갈 이메일 주소 (이메일 로그인을 쓸 때)

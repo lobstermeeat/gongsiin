@@ -1,0 +1,11 @@
+# 로컬 개발용. 이 파일을 .dev.vars로 복사해서 쓴다. .dev.vars는 저장소에 올리지 않는다.
+SESSION_SECRET=local-dev-secret-change-me-0123456789
+DEV_MODE=1
+ADMIN_EMAIL=admin@example.com
+# 실제 DART 데이터로 확인하려면 인증키를 넣는다. 없으면 예시 공시를 쓴다.
+# DART_API_KEY=
+# 카카오 로그인·카카오톡 발송을 로컬에서 보려면 카카오 앱의 키를 넣는다.
+# (카카오 앱의 리다이렉트 URI에 http://localhost:8787/auth/kakao/callback 추가 필요)
+# KAKAO_REST_KEY=
+# KAKAO_CLIENT_SECRET=
+# ADMIN_KAKAO_ID=

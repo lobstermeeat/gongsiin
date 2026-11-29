@@ -1,0 +1,18 @@
+{
+  "name": "gongsiin",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "db:local": "wrangler d1 execute gongsiin --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute gongsiin --remote --file=schema.sql",
+    "deploy": "wrangler deploy",
+    "test": "node --test \"test/*.test.js\"",
+    "probe": "node scripts/probe.mjs",
+    "sample": "node scripts/sample-report.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
