@@ -4,12 +4,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,7 +22,24 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
-      # Cloudflare 토큰을 저장소 Secrets에 넣기 전에는 테스트만 돌리고 배포는 건너뛴다
-      - name: Deploy to Cloudflare
+
+      # 아래 단계는 저장소 Secrets에 CLOUDFLARE_API_TOKEN을 넣은 뒤부터 실행된다. 그 전에는 테스트만 돈다.
+      - name: D1 데이터베이스 준비
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/ci-d1.mjs
+      - name: 테이블 만들기 (여러 번 실행해도 안전)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler d1 execute gongsiin --remote --file=schema.sql --yes
+      - name: 배포
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx wrangler deploy
+      - name: 비밀값 넣기
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
+          KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          ADMIN_KAKAO_ID: ${{ secrets.ADMIN_KAKAO_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: bash scripts/ci-secrets.sh

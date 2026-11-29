@@ -51,30 +51,49 @@ src/lib/devdata.js    로컬 개발용 예시 공시 (실제 회사·공시 아�
 schema.sql            D1 스키마
 test/                 단위 테스트 (node --test)
 scripts/probe.mjs     실제 DART 인증키로 API 응답 확인
+scripts/ci-*.{mjs,sh} 자동 배포용 (D1 준비, 비밀값 넣기)
 ```
 
-## 준비할 것
+## 이 서비스의 주소와 설정값
 
-### 1. 서비스 주소
-배포하면 생기는 주소(예: `https://gongsiin.계정이름.workers.dev`)나 직접 연결한 도메인. 카카오 설정과 메시지 링크에 쓰입니다.
+| 항목 | 값 |
+|---|---|
+| 서비스 주소 | `https://gongsiin.lobstermeeat.workers.dev` |
+| 카카오 리다이렉트 URI | `https://gongsiin.lobstermeeat.workers.dev/auth/kakao/callback` |
+| 카카오 웹 도메인 | `https://gongsiin.lobstermeeat.workers.dev` |
+| 문의 | 카카오톡 오픈채팅 (`OPERATOR_CONTACT`) |
 
-### 2. 카카오디벨로퍼스 앱 (developers.kakao.com, 무료)
+## 배포하기 (터미널 없이)
+
+GitHub 저장소의 **Settings → Secrets and variables → Actions → New repository secret**에 아래 값을 넣으면, main 브랜치에 올라갈 때마다 자동으로 테스트하고 배포합니다. 값을 넣은 뒤 처음 한 번은 **Actions → deploy → Run workflow**로 직접 돌리면 됩니다.
+
+| Secret 이름 | 어디서 받나 | 필수 |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare 대시보드 → 프로필 → API Tokens → Create Token. "Edit Cloudflare Workers" 템플릿에 **Account · D1 · Edit** 권한을 추가 | 필수 |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 대시보드 → Workers & Pages 화면의 Account ID | 필수 |
+| `KAKAO_REST_KEY` | 카카오디벨로퍼스 앱의 REST API 키 | 카카오톡 발송에 필수 |
+| `KAKAO_CLIENT_SECRET` | 같은 앱의 클라이언트 시크릿 | 켜져 있으면 필수 |
+| `DART_API_KEY` | opendart.fss.or.kr 인증키 신청 | 공시 수집에 필수 |
+| `ADMIN_KAKAO_ID` | 배포 후 카카오로 로그인하면 '관심 종목' 화면 맨 아래에 보이는 회원번호 | 관리 화면용 |
+| `RESEND_API_KEY`, `ADMIN_EMAIL` | 메일로도 보낼 때만 | 선택 |
+
+자동 배포가 하는 일: D1 데이터베이스가 없으면 만들기 → 테이블 만들기 → 배포 → 위 값을 Worker 비밀값으로 넣기. 세션용 비밀값(`SESSION_SECRET`)은 처음 한 번 자동으로 만들고 그 뒤로는 바꾸지 않습니다.
+
+이 자동 배포 단계는 가짜 명령으로 흐름만 확인했고, 실제 Cloudflare 계정으로 돌려 본 적은 없습니다. 처음 실행에서 실패하면 Actions 로그의 오류를 보고 고쳐야 합니다.
+
+### 카카오디벨로퍼스 앱 설정 (developers.kakao.com, 무료)
 메뉴 이름은 콘솔 개편에 따라 다를 수 있습니다.
 
 1. 앱을 만듭니다.
-2. **REST API 키**와 **클라이언트 시크릿**을 확인합니다.
+2. **REST API 키**와 **클라이언트 시크릿**을 확인해 위 표의 Secret으로 넣습니다.
 3. **카카오 로그인**을 사용으로 켭니다.
-4. **리다이렉트 URI**에 `서비스주소/auth/kakao/callback`을 등록합니다.
+4. **리다이렉트 URI**에 `https://gongsiin.lobstermeeat.workers.dev/auth/kakao/callback`을 등록합니다.
 5. **동의항목**에서 "카카오톡 메시지 전송(talk_message)"을 설정합니다.
-6. **웹 도메인**에 서비스 주소를 등록합니다. 등록하지 않으면 메시지의 '전체 보기' 버튼이 동작하지 않습니다.
+6. **웹 도메인**에 `https://gongsiin.lobstermeeat.workers.dev`를 등록합니다. 등록하지 않으면 메시지의 '전체 보기' 버튼이 동작하지 않습니다.
 7. 로그인 버튼은 카카오 디자인 가이드의 공식 버튼 이미지로 바꾸는 것을 권합니다(지금은 글자만 있는 노란 버튼입니다).
 
-### 3. DART 인증키 (opendart.fss.or.kr, 무료)
+### DART 인증키 (opendart.fss.or.kr, 무료)
 오픈API 이용약관도 직접 읽어 보세요. 이 코드를 만들 때는 약관 페이지를 열어 보지 못했습니다.
-
-### 4. 선택
-- Resend 키와 발신 도메인: 메일로도 보내거나 이메일 로그인을 쓸 때.
-- 운영자 이름과 연락처: 이용약관·개인정보처리방침에 표시됩니다(`OPERATOR_NAME`, `OPERATOR_CONTACT`).
 
 ## 로컬에서 실행
 
@@ -89,21 +108,19 @@ npm run dev            # http://localhost:8787
 - 수집: `curl "http://localhost:8787/__scheduled?cron=5+*+*+*+*"`
 - 발송: `curl "http://localhost:8787/__scheduled?cron=*/10+22+*+*+*"`
 - 카카오 로그인까지 로컬에서 보려면 카카오 앱의 리다이렉트 URI에 `http://localhost:8787/auth/kakao/callback`을 추가하고 `.dev.vars`에 키를 넣습니다.
+- `.dev.vars`의 `APP_URL=http://localhost:8787`이 `wrangler.toml`의 실제 주소를 덮어씁니다.
 
-## Cloudflare 배포
+## 직접 배포하기 (터미널을 쓸 때)
 
 ```bash
-npx wrangler d1 create gongsiin       # 출력된 database_id를 wrangler.toml에 넣는다
+npx wrangler d1 create gongsiin         # 출력된 database_id를 wrangler.toml에 넣는다
 npm run db:remote
 npx wrangler secret put SESSION_SECRET  # 32자 이상 임의 문자열. 나중에 바꾸면 카카오 연결이 모두 끊긴다
 npx wrangler secret put KAKAO_REST_KEY
 npx wrangler secret put KAKAO_CLIENT_SECRET
 npx wrangler secret put DART_API_KEY
-# wrangler.toml의 APP_URL을 실제 주소로 수정
 npm run deploy
 ```
-
-배포 뒤 카카오로 한 번 로그인하면 '관심 종목' 화면 맨 아래에 카카오 회원번호가 보입니다. 그 번호를 `npx wrangler secret put ADMIN_KAKAO_ID`로 넣으면 `/admin`에 들어갈 수 있습니다.
 
 운영 환경에는 `DEV_MODE`를 넣지 마세요.
 
