@@ -79,7 +79,7 @@ export function layout({ title, body, c = {} }) {
 <main>
 ${body}
 </main>
-<footer><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><br>데이터 출처: 금융감독원 전자공시시스템(DART) 오픈API. 금융감독원과 제휴 관계가 없습니다. 투자 권유나 종목 추천이 아니며, 내용은 DART 원문으로 확인해야 합니다.</footer>
+<footer><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a>${isUrl(c.contactUrl) ? `<a href="${esc(c.contactUrl)}" target="_blank" rel="noopener noreferrer">문의</a>` : ''}<br>데이터 출처: 금융감독원 전자공시시스템(DART) 오픈API. 금융감독원과 제휴 관계가 없습니다. 투자 권유나 종목 추천이 아니며, 내용은 DART 원문으로 확인해야 합니다.</footer>
 </body>
 </html>`;
 }
@@ -366,9 +366,17 @@ ${pend ? `<div class="scroll"><table><thead><tr><th>이메일</th><th>기간</th
   return layout({ title: '관리 — 공시인', body, c });
 }
 
+const isUrl = (v) => /^https?:\/\//i.test(String(v ?? ''));
+
+function contactHtml(contact) {
+  if (!isUrl(contact)) return esc(contact);
+  const label = /^https:\/\/open\.kakao\.com\//i.test(contact) ? '카카오톡 오픈채팅' : contact;
+  return `<a href="${esc(contact)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+}
+
 function operatorBlock(op) {
   if (!op.name) return `<div class="banner warn">운영자 정보가 아직 등록되지 않았습니다. 서비스 공개 전에 OPERATOR_NAME, OPERATOR_CONTACT 값을 설정해야 합니다.</div>`;
-  return `<p>운영자: ${esc(op.name)}${op.contact ? ` · 문의: ${esc(op.contact)}` : ''}</p>`;
+  return `<p>운영자: ${esc(op.name)}${op.contact ? ` · 문의: ${contactHtml(op.contact)}` : ''}</p>`;
 }
 
 export function terms({ c, operator }) {

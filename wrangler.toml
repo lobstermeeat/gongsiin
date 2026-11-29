@@ -9,12 +9,12 @@ crons = ["5 * * * *", "35 21 * * *", "*/10 22 * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "gongsiin"
-# `npx wrangler d1 create gongsiin` 실행 후 나오는 값으로 바꾼다
+# GitHub Actions로 배포하면 자동으로 채워진다. 직접 배포할 때는 `npx wrangler d1 create gongsiin`의 출력값으로 바꾼다
 database_id = "00000000-0000-0000-0000-000000000000"
 
 [vars]
 # 배포 주소 (끝에 / 없이). 메일 안의 링크에 쓰인다.
-APP_URL = "http://localhost:8787"
+APP_URL = "https://gongsiin.lobstermeeat.workers.dev"
 # Resend에서 인증한 도메인의 발신 주소
 MAIL_FROM = "공시인 <noreply@example.com>"
 # 구독 결제. "1"로 바꾸면 14일 체험 뒤 유료가 된다. 지금은 무료로 운영한다.
@@ -25,7 +25,7 @@ PLAN_PRICE_KRW = "4900"
 BANK_INFO = ""
 # 이용약관·개인정보처리방침에 표시할 운영자 정보
 OPERATOR_NAME = "강성모"
-OPERATOR_CONTACT = ""
+OPERATOR_CONTACT = "https://open.kakao.com/o/gjJPibZi"
 
 # 비밀값은 여기 적지 않고 `npx wrangler secret put 이름`으로 넣는다:
 #   SESSION_SECRET       세션 서명과 카카오 토큰 암호화에 쓰는 임의 문자열 (32자 이상). 바꾸면 카카오 연결이 모두 끊긴다.

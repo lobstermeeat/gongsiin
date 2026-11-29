@@ -1,6 +1,8 @@
 # 로컬 개발용. 이 파일을 .dev.vars로 복사해서 쓴다. .dev.vars는 저장소에 올리지 않는다.
 SESSION_SECRET=local-dev-secret-change-me-0123456789
 DEV_MODE=1
+# 로컬에서는 링크가 내 컴퓨터를 가리키게 한다 (wrangler.toml의 실제 주소를 덮어쓴다)
+APP_URL=http://localhost:8787
 ADMIN_EMAIL=admin@example.com
 # 실제 DART 데이터로 확인하려면 인증키를 넣는다. 없으면 예시 공시를 쓴다.
 # DART_API_KEY=

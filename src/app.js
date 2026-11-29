@@ -413,6 +413,7 @@ export async function route(request, env) {
       ((!!env.ADMIN_EMAIL && !!user.email && user.email === String(env.ADMIN_EMAIL).trim().toLowerCase()) ||
         (!!env.ADMIN_KAKAO_ID && !!user.kakao_id && user.kakao_id === String(env.ADMIN_KAKAO_ID).trim())),
     dev: env.DEV_MODE === '1',
+    contactUrl: env.OPERATOR_CONTACT ?? '',
     billing: billingOn(env),
     kakao: kakaoOn(env),
     mailLogin: !!env.RESEND_API_KEY || env.DEV_MODE === '1',
